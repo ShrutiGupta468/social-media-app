@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "464119516207",
+    "project_id": "vibenet-e7fa3",
+    "storage_bucket": "vibenet-e7fa3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:464119516207:android:a3f1253fd0788ee88e8ada",
+        "android_client_info": {
+          "package_name": "com.example.social_media_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA9k8yNe8Z1LQiu307jjuJ9bllgrJfuSxY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

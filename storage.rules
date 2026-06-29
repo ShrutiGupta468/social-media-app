@@ -1,0 +1,62 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Helper: Checks if the user is logged in
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper: Checks if the user matches the creator UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Helper: Validates files size (max 50MB for video streams, 5MB for photos)
+    function isValidateImage() {
+      return request.resource.size < 5 * 1024 * 1024
+          && request.resource.contentType.matches('image/.*');
+    }
+    
+    function isValidateVideo() {
+      return request.resource.size < 50 * 1024 * 1024
+          && request.resource.contentType.matches('video/.*');
+    }
+
+    function isValidateAudio() {
+      return request.resource.size < 20 * 1024 * 1024
+          && request.resource.contentType.matches('audio/.*');
+    }
+
+    // Profile Avatars path rules
+    match /users/{userId}/avatars/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && isValidateImage();
+    }
+
+    // Profile Covers path rules
+    match /users/{userId}/covers/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && isValidateImage();
+    }
+
+    // Feed Posts path rules
+    match /posts/{postId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && (isValidateImage() || isValidateVideo() || isValidateAudio());
+      allow delete: if isAuthenticated(); // Ownership checks delegated to Firestore refs
+    }
+
+    // Stories path rules
+    match /stories/{storyId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && (isValidateImage() || isValidateVideo());
+      allow delete: if isAuthenticated();
+    }
+
+    // Chats attachments path rules
+    match /chats/{chatId}/media/{allPaths=**} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}
